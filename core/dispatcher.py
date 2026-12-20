@@ -1,0 +1,43 @@
+from pathlib import Path
+
+from core.audio_converter import convert_audio
+from core.image_converter import convert_image
+from core.video_converter import convert_video
+
+VIDEO_EXTS = {"mp4", "mov"}
+AUDIO_EXTS = {"mp3", "ogg", "wav"}
+IMAGE_EXTS = {"png", "jpg", "jpeg", "webp"}
+
+def get_valid_targets(input_ext: str) -> list[str]:
+    ext = input_ext.lower().lstrip(".")
+    if ext in VIDEO_EXTS:
+        return sorted((VIDEO_EXTS - {ext}) | AUDIO_EXTS)
+    if ext in AUDIO_EXTS:
+        return sorted(AUDIO_EXTS - {ext})
+    if ext in IMAGE_EXTS:
+        return sorted(IMAGE_EXTS - {ext})
+    return []
+
+def convert_file(input_path: str | Path, target_ext: str, output_dir: str | Path | None = None) -> Path:
+    src = Path(input_path)
+    src_ext = src.suffix.lower().lstrip(".")
+    dst_ext = target_ext.lower().lstrip(".")
+
+    if dst_ext not in get_valid_targets(src_ext):
+        raise ValueError(f"Cannot convert .{src_ext} to .{dst_ext}")
+
+    out_folder = Path(output_dir) if output_dir else src.parent
+    out_folder.mkdir(parents=True, exist_ok=True)
+    dst = out_folder / f"{src.stem}.{dst_ext}"
+
+    if dst.resolve() == src.resolve():
+        dst = out_folder / f"{src.stem}_converted.{dst_ext}"
+
+    if src_ext in VIDEO_EXTS:
+        convert_video(src, dst, dst_ext)
+    elif src_ext in AUDIO_EXTS:
+        convert_audio(src, dst, dst_ext)
+    elif src_ext in IMAGE_EXTS:
+        convert_image(src, dst, dst_ext)
+
+    return dst
