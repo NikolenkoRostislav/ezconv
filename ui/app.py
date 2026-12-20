@@ -10,43 +10,75 @@ from core.dispatcher import convert_file, get_valid_targets
 ctk.set_appearance_mode("System")
 ctk.set_default_color_theme("blue")
 
-SUPPORTED_EXTENSIONS = (
-    "*.mp4", "*.mov", "*.mp3", "*.ogg", "*.wav",
-    "*.png", "*.jpg", "*.jpeg", "*.webp",
-)
+TAB_CONFIGS = {
+    "Video": {
+        "input_exts": ("*.mp4", "*.mov"),
+        "target_formats": ["mp4", "mov", "mp3", "ogg", "wav"],
+        "default_target": "mov",
+        "file_label": "Video Files",
+    },
+    "Audio": {
+        "input_exts": ("*.mp3", "*.ogg", "*.wav"),
+        "target_formats": ["mp3", "ogg", "wav"],
+        "default_target": "mp3",
+        "file_label": "Audio Files",
+    },
+    "Image": {
+        "input_exts": ("*.png", "*.jpg", "*.jpeg", "*.webp"),
+        "target_formats": ["png", "jpg", "jpeg", "webp"],
+        "default_target": "png",
+        "file_label": "Image Files",
+    },
+    "Office": {
+        "input_exts": (
+            "*.docx", "*.doc", "*.odt", "*.rtf", "*.txt",
+            "*.xlsx", "*.xls", "*.ods", "*.csv",
+            "*.pptx", "*.ppt", "*.odp",
+        ),
+        "target_formats": [
+            "pdf",
+            "docx", "doc", "odt", "rtf", "txt",
+            "xlsx", "xls", "ods", "csv",
+            "pptx", "ppt", "odp",
+        ],
+        "default_target": "pdf",
+        "file_label": "Office Files",
+    },
+}
 
 
-class ConverterApp(ctk.CTk):
-    def __init__(self):
-        super().__init__()
-        self.title("Universal File Converter")
-        self.geometry("680x480")
+class ConverterTab(ctk.CTkFrame):
+    def __init__(self, master, name: str, config: dict):
+        super().__init__(master, fg_color="transparent")
+        self.name = name
+        self.input_exts = config["input_exts"]
+        self.file_label = config["file_label"]
         self.files: list[Path] = []
         self.file_rows: dict[Path, ctk.CTkFrame] = {}
         self.output_dir: Path | None = None
 
-        self._build_ui()
+        self._build_ui(config["target_formats"], config["default_target"])
 
-    def _build_ui(self):
+    def _build_ui(self, target_formats: list[str], default_target: str):
         top_frame = ctk.CTkFrame(self)
-        top_frame.pack(fill="x", padx=16, pady=(16, 8))
+        top_frame.pack(fill="x", padx=8, pady=(8, 4))
 
         ctk.CTkButton(top_frame, text="Add Files", command=self.add_files).pack(side="left", padx=8, pady=8)
         ctk.CTkButton(top_frame, text="Clear List", fg_color="gray", command=self.clear_files).pack(side="left", padx=4, pady=8)
         ctk.CTkButton(top_frame, text="Output Folder (Optional)", command=self.pick_output_dir).pack(side="right", padx=8, pady=8)
 
-        self.file_list_frame = ctk.CTkScrollableFrame(self, label_text="Queued Files")
-        self.file_list_frame.pack(fill="both", expand=True, padx=16, pady=8)
+        self.file_list_frame = ctk.CTkScrollableFrame(self, label_text=f"Queued {self.file_label}")
+        self.file_list_frame.pack(fill="both", expand=True, padx=8, pady=8)
 
         bottom_frame = ctk.CTkFrame(self)
-        bottom_frame.pack(fill="x", padx=16, pady=(8, 16))
+        bottom_frame.pack(fill="x", padx=8, pady=(4, 8))
 
         ctk.CTkLabel(bottom_frame, text="Convert to:").pack(side="left", padx=(12, 6), pady=12)
-        self.format_var = ctk.StringVar(value="mp3")
+        self.format_var = ctk.StringVar(value=default_target)
         self.format_menu = ctk.CTkOptionMenu(
             bottom_frame,
             variable=self.format_var,
-            values=["mp4", "mov", "mp3", "ogg", "wav", "png", "jpg", "jpeg", "webp"],
+            values=target_formats,
         )
         self.format_menu.pack(side="left", padx=6, pady=12)
 
@@ -54,7 +86,7 @@ class ConverterApp(ctk.CTk):
         self.convert_btn.pack(side="right", padx=12, pady=12)
 
         self.status_label = ctk.CTkLabel(self, text="Ready", anchor="w")
-        self.status_label.pack(fill="x", padx=20, pady=(0, 10))
+        self.status_label.pack(fill="x", padx=12, pady=(0, 6))
 
     def _add_file_row(self, path_obj: Path):
         row = ctk.CTkFrame(self.file_list_frame)
@@ -84,7 +116,7 @@ class ConverterApp(ctk.CTk):
 
     def add_files(self):
         paths = filedialog.askopenfilenames(
-            filetypes=[("Supported Media", " ".join(SUPPORTED_EXTENSIONS)), ("All Files", "*.*")]
+            filetypes=[(self.file_label, " ".join(self.input_exts)), ("All Files", "*.*")]
         )
         for p in paths:
             path_obj = Path(p)
@@ -150,3 +182,18 @@ class ConverterApp(ctk.CTk):
                 messagebox.showerror("Some Conversions Failed", "\n\n".join(failed[:5]))
 
         self.after(0, _finish)
+
+
+class ConverterApp(ctk.CTk):
+    def __init__(self):
+        super().__init__()
+        self.title("Universal File Converter")
+        self.geometry("720x520")
+
+        self.tabview = ctk.CTkTabview(self)
+        self.tabview.pack(fill="both", expand=True, padx=16, pady=12)
+
+        for tab_name, config in TAB_CONFIGS.items():
+            tab_frame = self.tabview.add(tab_name)
+            converter_tab = ConverterTab(tab_frame, tab_name, config)
+            converter_tab.pack(fill="both", expand=True)

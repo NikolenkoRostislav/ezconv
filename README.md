@@ -13,16 +13,9 @@ cd ezconv
 
 ### 2. Build ezconv
 
-Run the appropriate command for your operating system:
-
-**Windows**
-```bash
-make windows
+Run this command: 
 ```
-
-**Linux**
-```bash
-make linux
+make
 ```
 
 > **Prerequisite:** You need `make` installed to use the provided Makefile. If you don't have it yet, install it.

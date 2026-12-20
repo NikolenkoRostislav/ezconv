@@ -1,5 +1,13 @@
 from pathlib import Path
 
+from core.office_converter import (
+    ALL_OFFICE_EXTS,
+    DOC_EXTS,
+    SHEET_EXTS,
+    SLIDE_EXTS,
+    convert_office,
+)
+
 from core.audio_converter import convert_audio
 from core.image_converter import convert_image
 from core.video_converter import convert_video
@@ -7,6 +15,7 @@ from core.video_converter import convert_video
 VIDEO_EXTS = {"mp4", "mov"}
 AUDIO_EXTS = {"mp3", "ogg", "wav"}
 IMAGE_EXTS = {"png", "jpg", "jpeg", "webp"}
+
 
 def get_valid_targets(input_ext: str) -> list[str]:
     ext = input_ext.lower().lstrip(".")
@@ -16,7 +25,14 @@ def get_valid_targets(input_ext: str) -> list[str]:
         return sorted(AUDIO_EXTS - {ext})
     if ext in IMAGE_EXTS:
         return sorted(IMAGE_EXTS - {ext})
+    if ext in DOC_EXTS:
+        return sorted((DOC_EXTS - {ext}) | {"pdf"})
+    if ext in SHEET_EXTS:
+        return sorted((SHEET_EXTS - {ext}) | {"pdf"})
+    if ext in SLIDE_EXTS:
+        return sorted((SLIDE_EXTS - {ext}) | {"pdf"})
     return []
+
 
 def convert_file(input_path: str | Path, target_ext: str, output_dir: str | Path | None = None) -> Path:
     src = Path(input_path)
@@ -39,5 +55,7 @@ def convert_file(input_path: str | Path, target_ext: str, output_dir: str | Path
         convert_audio(src, dst, dst_ext)
     elif src_ext in IMAGE_EXTS:
         convert_image(src, dst, dst_ext)
+    elif src_ext in ALL_OFFICE_EXTS:
+        convert_office(src, dst, dst_ext)
 
     return dst
