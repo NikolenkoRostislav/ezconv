@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from core.audio_converter import convert_audio
-from core.image_converter import convert_image
+from core.audio_converter import AUDIO_EXTS, convert_audio
+from core.image_converter import IMAGE_EXTS, convert_image
 from core.office_converter import (
     ALL_OFFICE_EXTS,
     DOC_EXTS,
@@ -10,17 +10,15 @@ from core.office_converter import (
     SLIDE_EXTS,
     convert_office,
 )
-from core.video_converter import convert_video
+from core.video_converter import VIDEO_EXTS, convert_video
 
-VIDEO_EXTS = {"mp4", "mov"}
-AUDIO_EXTS = {"mp3", "ogg", "wav"}
-IMAGE_EXTS = {"png", "jpg", "jpeg", "webp"}
-
+OFFICE_NON_DRAW = DOC_EXTS | SHEET_EXTS | SLIDE_EXTS
+PDF_CONVERTIBLE_EXTS = ALL_OFFICE_EXTS | IMAGE_EXTS
 
 def get_valid_targets(input_ext: str) -> list[str]:
     ext = input_ext.lower().lstrip(".")
     if ext in VIDEO_EXTS:
-        return sorted((VIDEO_EXTS - {ext}) | AUDIO_EXTS)
+        return sorted((VIDEO_EXTS - {ext}) | AUDIO_EXTS | {"gif"})
     if ext in AUDIO_EXTS:
         return sorted(AUDIO_EXTS - {ext})
     if ext in IMAGE_EXTS:

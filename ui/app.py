@@ -6,58 +6,10 @@ from tkinter import filedialog, messagebox
 import customtkinter as ctk
 
 from core.dispatcher import convert_file, get_valid_targets
+from ui.tabs import TAB_CONFIGS
 
 ctk.set_appearance_mode("System")
 ctk.set_default_color_theme("blue")
-
-TAB_CONFIGS = {
-    "Video": {
-        "input_exts": ("*.mp4", "*.mov"),
-        "target_formats": ["mp4", "mov", "mp3", "ogg", "wav"],
-        "default_target": "mov",
-        "file_label": "Video Files",
-    },
-    "Audio": {
-        "input_exts": ("*.mp3", "*.ogg", "*.wav"),
-        "target_formats": ["mp3", "ogg", "wav"],
-        "default_target": "mp3",
-        "file_label": "Audio Files",
-    },
-    "Image": {
-        "input_exts": ("*.png", "*.jpg", "*.jpeg", "*.webp"),
-        "target_formats": ["png", "jpg", "jpeg", "webp"],
-        "default_target": "png",
-        "file_label": "Image Files",
-    },
-    "Office": {
-        "input_exts": (
-            "*.docx", "*.doc", "*.odt", "*.rtf", "*.txt",
-            "*.xlsx", "*.xls", "*.ods", "*.csv",
-            "*.pptx", "*.ppt", "*.odp",
-        ),
-        "target_formats": [
-            "pdf",
-            "docx", "doc", "odt", "rtf", "txt",
-            "xlsx", "xls", "ods", "csv",
-            "pptx", "ppt", "odp",
-        ],
-        "default_target": "pdf",
-        "file_label": "Office Files",
-    },
-    "To PDF": {
-        "input_exts": (
-            "*.docx", "*.doc", "*.odt", "*.rtf", "*.txt",
-            "*.xlsx", "*.xls", "*.ods", "*.csv",
-            "*.pptx", "*.ppt", "*.odp",
-            "*.odg",
-            "*.png", "*.jpg", "*.jpeg", "*.webp",
-        ),
-        "target_formats": ["pdf"],
-        "default_target": "pdf",
-        "file_label": "PDF-Convertible Files",
-    },
-}
-
 
 class ConverterTab(ctk.CTkFrame):
     def __init__(self, master, name: str, config: dict):

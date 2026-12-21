@@ -1,8 +1,9 @@
 import os
 import shutil
-import subprocess
 import tempfile
 from pathlib import Path
+
+from core.utils import run_subprocess
 
 DOC_EXTS = {"docx", "doc", "odt", "rtf", "txt"}
 SHEET_EXTS = {"xlsx", "xls", "ods", "csv"}
@@ -14,18 +15,16 @@ OFFICE_TARGETS = ALL_OFFICE_EXTS | {"pdf"}
 
 
 def _find_soffice() -> str:
-    """Locate the LibreOffice headless executable on Linux or Windows."""
     for candidate in ("soffice", "libreoffice"):
         found = shutil.which(candidate)
         if found:
             return found
 
     if os.name == "nt":
-        win_paths = [
+        for path in (
             Path(r"C:\Program Files\LibreOffice\program\soffice.exe"),
             Path(r"C:\Program Files (x86)\LibreOffice\program\soffice.exe"),
-        ]
-        for path in win_paths:
+        ):
             if path.exists():
                 return str(path)
 
@@ -58,17 +57,7 @@ def convert_office(input_path: Path, output_path: Path, target_ext: str) -> None
             str(input_path),
         ]
 
-        creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            creationflags=creationflags,
-            check=False,
-        )
-        if result.returncode != 0:
-            raise RuntimeError(f"LibreOffice conversion failed:\n{result.stderr or result.stdout}")
-
+        result = run_subprocess(cmd, error_prefix="LibreOffice conversion failed")
         produced = out_dir / f"{input_path.stem}.{ext}"
         if not produced.exists():
             raise RuntimeError(
