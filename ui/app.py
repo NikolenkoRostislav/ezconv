@@ -44,6 +44,18 @@ TAB_CONFIGS = {
         "default_target": "pdf",
         "file_label": "Office Files",
     },
+    "To PDF": {
+        "input_exts": (
+            "*.docx", "*.doc", "*.odt", "*.rtf", "*.txt",
+            "*.xlsx", "*.xls", "*.ods", "*.csv",
+            "*.pptx", "*.ppt", "*.odp",
+            "*.odg",
+            "*.png", "*.jpg", "*.jpeg", "*.webp",
+        ),
+        "target_formats": ["pdf"],
+        "default_target": "pdf",
+        "file_label": "PDF-Convertible Files",
+    },
 }
 
 

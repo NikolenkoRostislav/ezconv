@@ -7,8 +7,9 @@ from pathlib import Path
 DOC_EXTS = {"docx", "doc", "odt", "rtf", "txt"}
 SHEET_EXTS = {"xlsx", "xls", "ods", "csv"}
 SLIDE_EXTS = {"pptx", "ppt", "odp"}
+DRAW_EXTS = {"odg"}
 
-ALL_OFFICE_EXTS = DOC_EXTS | SHEET_EXTS | SLIDE_EXTS
+ALL_OFFICE_EXTS = DOC_EXTS | SHEET_EXTS | SLIDE_EXTS | DRAW_EXTS
 OFFICE_TARGETS = ALL_OFFICE_EXTS | {"pdf"}
 
 
